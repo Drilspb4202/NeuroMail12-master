@@ -1,0 +1,480 @@
+/* === МОБИЛЬНАЯ ПРОИЗВОДИТЕЛЬНОСТЬ === */
+/* Оптимизации для улучшения производительности на мобильных устройствах */
+
+/* === БАЗОВЫЕ ОПТИМИЗАЦИИ === */
+
+/* Отключение анимаций для устройств с низкой производительностью */
+@media (max-width: 768px) {
+    .reduced-motion * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    
+    /* Упрощенные анимации */
+    .reduced-motion .btn:hover,
+    .reduced-motion .nav-item:hover,
+    .reduced-motion .mobile-nav-item:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ РЕНДЕРИНГА === */
+
+/* Hardware acceleration для критических элементов */
+.mobile-fixed-nav,
+.app-header,
+.modal-content,
+.data-table {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+/* Оптимизация слоев */
+.content-section,
+.info-panel,
+.btn-primary {
+    will-change: auto;
+}
+
+/* === ОПТИМИЗАЦИЯ СКРОЛЛИНГА === */
+
+/* Плавный скроллинг для iOS */
+@media (max-width: 768px) {
+    * {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Оптимизация для Safari */
+    body {
+        -webkit-transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ИЗОБРАЖЕНИЙ === */
+
+/* Ленивая загрузка */
+img.lazy {
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+img.lazy.loaded {
+    opacity: 1;
+}
+
+/* Оптимизация для Retina дисплеев */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .logo img,
+    .mobile-nav-item i {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ТАБЛИЦ === */
+
+/* Горизонтальная прокрутка для таблиц */
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(177, 94, 255, 0.3) transparent;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(177, 94, 255, 0.3);
+    border-radius: 3px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: rgba(177, 94, 255, 0.5);
+}
+
+/* === ОПТИМИЗАЦИЯ МОДАЛЬНЫХ ОКОН === */
+
+/* Предотвращение прокрутки фона */
+body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+}
+
+/* Оптимизация анимаций модальных окон */
+@media (max-width: 768px) {
+    .modal-content {
+        animation: none;
+        transform: none;
+    }
+    
+    .modal.active .modal-content {
+        animation: slideInUp 0.3s ease;
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ФОРМ === */
+
+/* Улучшение производительности для полей ввода */
+@media (max-width: 768px) {
+    input, select, textarea {
+        -webkit-appearance: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ КНОПОК === */
+
+/* Улучшение отзывчивости кнопок */
+@media (max-width: 768px) {
+    .btn, .mobile-nav-item, .clickable-element {
+        -webkit-tap-highlight-color: rgba(255, 0, 255, 0.2);
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+    }
+    
+    .btn:active,
+    .mobile-nav-item:active,
+    .clickable-element:active {
+        transform: scale(0.98);
+        transition: transform 0.1s ease;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ НАВИГАЦИИ === */
+
+/* Улучшение производительности мобильной навигации */
+.mobile-fixed-nav {
+    contain: layout style paint;
+    isolation: isolate;
+}
+
+.mobile-nav-item {
+    contain: layout style;
+}
+
+/* === ОПТИМИЗАЦИЯ СЕТКИ === */
+
+/* Упрощение сложных макетов на мобильных */
+@media (max-width: 768px) {
+    .feature-list {
+        display: block;
+    }
+    
+    .feature-item {
+        margin-bottom: 8px;
+    }
+    
+    .telegram-channels {
+        display: block;
+    }
+    
+    .telegram-card {
+        margin-bottom: 16px;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ШРИФТОВ === */
+
+/* Предотвращение FOIT (Flash of Invisible Text) */
+@font-face {
+    font-display: swap;
+}
+
+/* Оптимизация рендеринга текста */
+@media (max-width: 768px) {
+    body {
+        text-rendering: optimizeSpeed;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ПАМЯТИ === */
+
+/* Ограничение сложных селекторов */
+@media (max-width: 768px) {
+    /* Упрощение сложных селекторов */
+    .info-panel::before,
+    .info-panel::after,
+    .content-section::before,
+    .content-section::after {
+        display: none;
+    }
+    
+    /* Упрощение градиентов */
+    .btn-primary {
+        background: #8a2be2;
+    }
+    
+    .nav-item.active {
+        background: #8a2be2;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ МЕДЛЕННЫХ СОЕДИНЕНИЙ === */
+
+/* Отключение тяжелых эффектов для медленных соединений */
+@media (max-width: 768px) {
+    .slow-connection * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+        filter: none !important;
+        backdrop-filter: none !important;
+    }
+    
+    .slow-connection .animated-background {
+        display: none;
+    }
+    
+    .slow-connection .bubble-1,
+    .slow-connection .bubble-2,
+    .slow-connection .bubble-3,
+    .slow-connection .bubble-4,
+    .slow-connection .bubble-5,
+    .slow-connection .bubble-6 {
+        display: none;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ УСТРОЙСТВ С МАЛОЙ ПАМЯТЬЮ === */
+
+/* Упрощение для устройств с ограниченной памятью */
+@media (max-width: 768px) {
+    .low-memory * {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+    
+    .low-memory .info-panel,
+    .low-memory .content-section {
+        background: rgba(26, 22, 51, 0.9);
+        border: 1px solid rgba(177, 94, 255, 0.3);
+    }
+    
+    .low-memory .btn-primary {
+        background: #8a2be2;
+        border: none;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ СТАРЫХ УСТРОЙСТВ === */
+
+/* Упрощение для старых браузеров */
+@media (max-width: 768px) {
+    .old-device * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    
+    .old-device .modal {
+        background-color: rgba(15, 11, 33, 0.95);
+    }
+    
+    .old-device .mobile-fixed-nav {
+        background-color: rgba(26, 22, 51, 0.95);
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ВЫСОКОЙ ПЛОТНОСТИ ПИКСЕЛЕЙ === */
+
+/* Оптимизация для Retina и других высокоплотных дисплеев */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .logo img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+    
+    .mobile-nav-item i {
+        text-rendering: optimizeSpeed;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ГОРИЗОНТАЛЬНОЙ ОРИЕНТАЦИИ === */
+
+/* Улучшения для landscape режима */
+@media (max-width: 768px) and (orientation: landscape) {
+    .app-header {
+        height: 50px;
+    }
+    
+    .main-content-wrapper {
+        padding: 8px;
+    }
+    
+    .mobile-fixed-nav {
+        padding: 4px 0;
+    }
+    
+    .mobile-nav-item {
+        padding: 4px 8px;
+    }
+    
+    .mobile-nav-item i {
+        font-size: 1.1rem;
+        margin-bottom: 2px;
+    }
+    
+    .mobile-nav-item span {
+        font-size: 0.6rem;
+    }
+    
+    .modal-content {
+        max-height: 80vh;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ОЧЕНЬ МАЛЕНЬКИХ ЭКРАНОВ === */
+
+@media (max-width: 360px) {
+    .app-header {
+        height: 50px;
+        padding: 0 8px;
+    }
+    
+    .logo h1 {
+        font-size: 1.1rem;
+    }
+    
+    .logo img {
+        height: 24px;
+        width: 24px;
+    }
+    
+    .main-content-wrapper {
+        padding: 6px;
+    }
+    
+    .section-header h2 {
+        font-size: 1rem;
+    }
+    
+    .data-table {
+        font-size: 0.75rem;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 4px 2px;
+    }
+    
+    .btn {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+    
+    .mobile-fixed-nav {
+        padding: 4px 0;
+    }
+    
+    .mobile-nav-item {
+        padding: 4px 6px;
+        min-width: 45px;
+    }
+    
+    .mobile-nav-item i {
+        font-size: 1rem;
+    }
+    
+    .mobile-nav-item span {
+        font-size: 0.6rem;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ДОСТУПНОСТИ === */
+
+/* Улучшения для пользователей с ограниченными возможностями */
+@media (max-width: 768px) {
+    .accessibility-mode * {
+        animation: none !important;
+        transition: none !important;
+    }
+    
+    .accessibility-mode .btn,
+    .accessibility-mode .mobile-nav-item {
+        min-height: 48px;
+        min-width: 48px;
+        border: 2px solid currentColor;
+    }
+    
+    .accessibility-mode .text-input,
+    .accessibility-mode .number-input,
+    .accessibility-mode select,
+    .accessibility-mode textarea {
+        border: 2px solid currentColor;
+        font-size: 18px;
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ТЕМНОЙ ТЕМЫ === */
+
+/* Улучшения для темной темы на мобильных */
+@media (max-width: 768px) and (prefers-color-scheme: dark) {
+    .modal-content {
+        background: linear-gradient(145deg, rgba(15, 11, 33, 0.98), rgba(10, 8, 25, 0.98));
+    }
+    
+    .mobile-fixed-nav {
+        background: rgba(15, 11, 33, 0.98);
+        border-top-color: rgba(177, 94, 255, 0.4);
+    }
+    
+    .app-header {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+    }
+}
+
+/* === ОПТИМИЗАЦИЯ ДЛЯ ЭКОНОМИИ БАТАРЕИ === */
+
+/* Упрощение для экономии батареи */
+@media (max-width: 768px) {
+    .battery-saver * {
+        animation: none !important;
+        transition: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+    
+    .battery-saver .animated-background {
+        display: none;
+    }
+    
+    .battery-saver .info-panel::before,
+    .battery-saver .info-panel::after {
+        display: none;
+    }
+}

@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Принудительное обновление API ключей - NeuroMail</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #856404;
+        }
+        
+        .warning h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .action-button {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            width: 100%;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .action-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .danger-button {
+            background: linear-gradient(45deg, #dc3545, #e74c3c);
+        }
+        
+        .danger-button:hover {
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        
+        .info-button {
+            background: linear-gradient(45deg, #17a2b8, #20c997);
+        }
+        
+        .info-button:hover {
+            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
+        }
+        
+        .status {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        
+        .current-keys {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .current-keys h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        
+        .key-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+        
+        .key-item.active {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .key-item.exhausted {
+            border-color: #dc3545;
+            background: #fff8f8;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Принудительное обновление API ключей</h1>
+        
+        <div class="warning">
+            <h3>⚠️ Внимание!</h3>
+            <p>Эта страница предназначена для принудительного обновления API ключей в системе NeuroMail. 
+            Все операции будут выполнены немедленно и могут повлиять на текущую работу приложения.</p>
+        </div>
+        
+        <div class="current-keys">
+            <h3>📋 Текущие ключи в системе</h3>
+            <div id="current-keys-list">
+                <p>Загрузка информации о ключах...</p>
+            </div>
+        </div>
+        
+        <button class="action-button info-button" onclick="showCurrentStatus()">
+            📊 Показать текущий статус
+        </button>
+        
+        <button class="action-button" onclick="forceRefreshKeys()">
+            🔄 Принудительно обновить ключи
+        </button>
+        
+        <button class="action-button" onclick="clearAllCache()">
+            🗑️ Очистить весь кэш
+        </button>
+        
+        <button class="action-button danger-button" onclick="resetAllKeys()">
+            ⚠️ Сбросить все ключи
+        </button>
+        
+        <div class="status" id="status-log">
+            <div>Готов к выполнению операций...</div>
+        </div>
+    </div>
+
+    <script>
+        // Новые API ключи
+        const newApiKeys = [
+            '69c1983367897df2e0f28e68eeab1567312e7b8cb63b32924b13f09b4e5ef959',
+            '0d71400fe28471738cf0b933ffaa701d9ce7d9e09e07d52c271753c387f8bfcb',
+            '07da08f927f3c354bddcba093f38ee83f37ee265c7e1000e35a4ef236e5a43cb'
+        ];
+
+        // Логирование в статус
+        function log(message, type = 'info') {
+            const statusLog = document.getElementById('status-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            
+            statusLog.className = `status ${type}`;
+            statusLog.appendChild(logEntry);
+            statusLog.scrollTop = statusLog.scrollHeight;
+        }
+
+        // Показать текущий статус
+        function showCurrentStatus() {
+            log('Получение текущего статуса системы...', 'info');
+            
+            try {
+                // Проверяем localStorage
+                const apiKeysData = localStorage.getItem('api_keys_data');
+                const poolState = localStorage.getItem('api_key_pool_state');
+                const currentKey = localStorage.getItem('mailslurp_api_key');
+                const currentUserKey = localStorage.getItem('current_user_key');
+                
+                log('=== ТЕКУЩИЙ СТАТУС СИСТЕМЫ ===', 'info');
+                log(`Текущий API ключ: ${currentKey ? currentKey.substring(0, 20) + '...' : 'Не установлен'}`, 'info');
+                log(`Текущий пользовательский ключ: ${currentUserKey ? currentUserKey.substring(0, 20) + '...' : 'Не установлен'}`, 'info');
+                log(`Данные ключей в localStorage: ${apiKeysData ? 'Есть' : 'Нет'}`, 'info');
+                log(`Состояние пула ключей: ${poolState ? 'Есть' : 'Нет'}`, 'info');
+                
+                if (poolState) {
+                    try {
+                        const pool = JSON.parse(poolState);
+                        log(`Активных ключей в пуле: ${pool.publicKeys ? pool.publicKeys.filter(k => !k.isExhausted && k.key).length : 0}`, 'info');
+                        log(`Текущий индекс ключа: ${pool.currentKeyIndex || 0}`, 'info');
+                    } catch (e) {
+                        log('Ошибка при парсинге состояния пула: ' + e.message, 'error');
+                    }
+                }
+                
+                log('=== КОНЕЦ СТАТУСА ===', 'info');
+                
+            } catch (error) {
+                log('Ошибка при получении статуса: ' + error.message, 'error');
+            }
+        }
+
+        // Принудительно обновить ключи
+        function forceRefreshKeys() {
+            log('Начинаем принудительное обновление ключей...', 'info');
+            
+            try {
+                // Очищаем старые данные
+                localStorage.removeItem('api_key_pool_state');
+                localStorage.removeItem('api_keys_data');
+                localStorage.removeItem('current_user_key');
+                
+                log('Очищены старые данные из localStorage', 'success');
+                
+                // Создаем новое состояние пула ключей
+                const newPoolState = {
+                    publicKeys: newApiKeys.map((key, index) => ({
+                        key: key,
+                        usageCount: 0,
+                        lastUsed: null,
+                        isExhausted: false,
+                        monthlyReset: new Date().getTime()
+                    })),
+                    currentKeyIndex: 0
+                };
+                
+                // Добавляем пустые слоты для остальных ключей
+                for (let i = newApiKeys.length; i < 10; i++) {
+                    newPoolState.publicKeys.push({
+                        key: '',
+                        usageCount: 0,
+                        lastUsed: null,
+                        isExhausted: true,
+                        monthlyReset: new Date().getTime()
+                    });
+                }
+                
+                // Сохраняем новое состояние
+                localStorage.setItem('api_key_pool_state', JSON.stringify(newPoolState));
+                localStorage.setItem('mailslurp_api_key', newApiKeys[0]);
+                
+                log(`Обновлено ${newApiKeys.length} ключей в пуле`, 'success');
+                log(`Установлен активный ключ: ${newApiKeys[0].substring(0, 20)}...`, 'success');
+                
+                // Обновляем отображение текущих ключей
+                updateCurrentKeysDisplay();
+                
+                log('Принудительное обновление завершено успешно!', 'success');
+                
+            } catch (error) {
+                log('Ошибка при обновлении ключей: ' + error.message, 'error');
+            }
+        }
+
+        // Очистить весь кэш
+        function clearAllCache() {
+            log('Начинаем очистку всего кэша...', 'info');
+            
+            try {
+                // Очищаем все связанные с API ключами данные
+                const keysToRemove = [
+                    'api_key_pool_state',
+                    'api_keys_data',
+                    'current_user_key',
+                    'mailslurp_api_key',
+                    'mailslurp_personal_api_key',
+                    'api_mode',
+                    'secret_code_activated',
+                    'user_prefix'
+                ];
+                
+                keysToRemove.forEach(key => {
+                    localStorage.removeItem(key);
+                    log(`Удален ключ: ${key}`, 'info');
+                });
+                
+                // Очищаем sessionStorage
+                sessionStorage.clear();
+                log('Очищен sessionStorage', 'info');
+                
+                log('Очистка кэша завершена успешно!', 'success');
+                
+            } catch (error) {
+                log('Ошибка при очистке кэша: ' + error.message, 'error');
+            }
+        }
+
+        // Сбросить все ключи
+        function resetAllKeys() {
+            if (!confirm('Вы уверены, что хотите сбросить все ключи? Это действие нельзя отменить!')) {
+                return;
+            }
+            
+            log('Начинаем полный сброс всех ключей...', 'info');
+            
+            try {
+                // Полная очистка
+                clearAllCache();
+                
+                // Устанавливаем новые ключи
+                forceRefreshKeys();
+                
+                log('Полный сброс ключей завершен!', 'success');
+                
+            } catch (error) {
+                log('Ошибка при сбросе ключей: ' + error.message, 'error');
+            }
+        }
+
+        // Обновить отображение текущих ключей
+        function updateCurrentKeysDisplay() {
+            const container = document.getElementById('current-keys-list');
+            
+            try {
+                const poolState = localStorage.getItem('api_key_pool_state');
+                if (!poolState) {
+                    container.innerHTML = '<p>Состояние пула ключей не найдено</p>';
+                    return;
+                }
+                
+                const pool = JSON.parse(poolState);
+                let html = '';
+                
+                pool.publicKeys.forEach((keyData, index) => {
+                    const isActive = index === pool.currentKeyIndex;
+                    const isEmpty = !keyData.key;
+                    const isExhausted = keyData.isExhausted;
+                    
+                    let className = 'key-item';
+                    if (isActive && !isEmpty) className += ' active';
+                    if (isExhausted || isEmpty) className += ' exhausted';
+                    
+                    const keyDisplay = isEmpty ? '[ПУСТОЙ СЛОТ]' : keyData.key.substring(0, 30) + '...';
+                    const status = isEmpty ? 'Пустой' : (isExhausted ? 'Исчерпан' : (isActive ? 'Активен' : 'Доступен'));
+                    
+                    html += `
+                        <div class="${className}">
+                            <strong>Ключ #${index + 1}</strong> - ${status}<br>
+                            ${keyDisplay}<br>
+                            <small>Использований: ${keyData.usageCount || 0}</small>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                container.innerHTML = `<p>Ошибка при загрузке ключей: ${error.message}</p>`;
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Страница принудительного обновления загружена', 'info');
+            updateCurrentKeysDisplay();
+        });
+    </script>
+</body>
+</html>
